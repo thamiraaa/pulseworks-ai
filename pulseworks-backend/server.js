@@ -1,0 +1,68 @@
+const express = require('express')
+const helmet = require('helmet')
+const cors = require('cors')
+const mongoose = require('mongoose')
+require('dotenv').config()
+
+const taskRoutes = require('./src/routes/tasks')
+const userRoutes = require('./src/routes/users')
+const errorHandler = require('./src/middleware/errorHandler')
+
+const app = express()
+
+// Security headers
+app.use(helmet())
+
+// CORS — only allow configured client origin
+app.use(cors({
+  origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+  methods: ['GET', 'POST', 'PUT', 'DELETE'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+}))
+
+// Body parsing + NoSQL injection sanitization
+app.use(express.json({ limit: '10kb' }))
+
+// Manual sanitizer — strips $ and . keys from req.body (Express 5 compatible)
+app.use((req, res, next) => {
+  if (req.body && typeof req.body === 'object') {
+    const clean = (obj) => {
+      Object.keys(obj).forEach((key) => {
+        if (key.startsWith('$') || key.includes('.')) {
+          delete obj[key]
+        } else if (typeof obj[key] === 'object' && obj[key] !== null) {
+          clean(obj[key])
+        }
+      })
+    }
+    clean(req.body)
+  }
+  next()
+})
+
+// Routes
+app.use('/api/tasks', taskRoutes)
+app.use('/api/users', userRoutes)
+
+// Health check
+app.get('/health', (req, res) => res.json({ status: 'ok', env: process.env.NODE_ENV }))
+
+// 404 handler
+app.use((req, res) => res.status(404).json({ success: false, message: 'Route not found' }))
+
+// Global error handler
+app.use(errorHandler)
+
+// DB + Server
+const PORT = process.env.PORT || 5000
+
+mongoose
+  .connect(process.env.MONGO_URI)
+  .then(() => {
+    console.log('MongoDB connected')
+    app.listen(PORT, () => console.log(`Server running on port ${PORT}`))
+  })
+  .catch((err) => {
+    console.error('MongoDB connection failed:', err.message)
+    process.exit(1)
+  })

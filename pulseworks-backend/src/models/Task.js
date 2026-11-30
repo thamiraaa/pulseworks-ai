@@ -1,0 +1,16 @@
+const mongoose = require('mongoose')
+
+const taskSchema = new mongoose.Schema(
+  {
+    title: { type: String, required: true, trim: true, minlength: 3, maxlength: 100 },
+    description: { type: String, required: true, trim: true, minlength: 10, maxlength: 500 },
+    priority: { type: String, enum: ['low', 'medium', 'high'], default: 'medium' },
+    status: { type: String, enum: ['todo', 'in-progress', 'done'], default: 'todo' },
+    assignee: { type: String, required: true, trim: true },
+    dueDate: { type: Date, required: true },
+    createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  },
+  { timestamps: true }
+)
+
+module.exports = mongoose.model('Task', taskSchema)
