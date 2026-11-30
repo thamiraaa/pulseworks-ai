@@ -1,13 +1,3 @@
-export type Task = {
-  id: string
-  title: string
-  description: string
-  priority: 'low' | 'medium' | 'high'
-  status: 'todo' | 'in-progress' | 'done'
-  assignee: string
-  dueDate: string
-}
-
 const PRIORITY_STYLES = {
   low: 'bg-green-100 text-green-700',
   medium: 'bg-yellow-100 text-yellow-700',
@@ -20,7 +10,7 @@ const STATUS_STYLES = {
   done: 'bg-emerald-100 text-emerald-700',
 }
 
-export default function TaskCard({ task }: { task: Task }) {
+export default function TaskCard({ task }) {
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-4 flex flex-col gap-2 shadow-sm hover:shadow-md transition-shadow">
       <div className="flex items-start justify-between gap-2">

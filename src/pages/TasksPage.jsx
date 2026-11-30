@@ -1,19 +1,18 @@
 import { useState } from 'react'
-import TaskCard, { type Task } from '../components/TaskCard'
+import TaskCard from '../components/TaskCard'
 import TaskCreationForm from '../components/TaskCreationForm'
-import type { TaskFormData } from '../schemas/taskSchema'
 
-const SEED_TASKS: Task[] = [
+const SEED_TASKS = [
   { id: '1', title: 'Set up CI/CD pipeline', description: 'Configure GitHub Actions for automated deployments.', priority: 'high', status: 'in-progress', assignee: 'Alex', dueDate: '2025-07-10' },
   { id: '2', title: 'Design system tokens', description: 'Define color, spacing, and typography tokens in Tailwind config.', priority: 'medium', status: 'todo', assignee: 'Sara', dueDate: '2025-07-15' },
   { id: '3', title: 'Write onboarding docs', description: 'Document the developer onboarding process for new team members.', priority: 'low', status: 'done', assignee: 'Jordan', dueDate: '2025-07-05' },
 ]
 
 export default function TasksPage() {
-  const [tasks, setTasks] = useState<Task[]>(SEED_TASKS)
+  const [tasks, setTasks] = useState(SEED_TASKS)
   const [showForm, setShowForm] = useState(false)
 
-  function handleCreate(data: TaskFormData) {
+  function handleCreate(data) {
     setTasks((prev) => [...prev, { ...data, id: crypto.randomUUID() }])
     setShowForm(false)
   }
@@ -26,14 +25,12 @@ export default function TasksPage() {
           + New Task
         </button>
       </div>
-
       {showForm && (
         <div className="bg-white rounded-xl border border-gray-200 p-6 mb-6 shadow-sm">
           <h2 className="font-semibold text-gray-700 mb-4">Create New Task</h2>
           <TaskCreationForm onSubmit={handleCreate} onCancel={() => setShowForm(false)} />
         </div>
       )}
-
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {tasks.map((task) => <TaskCard key={task.id} task={task} />)}
       </div>

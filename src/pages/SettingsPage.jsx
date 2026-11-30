@@ -4,7 +4,6 @@ export default function SettingsPage() {
   return (
     <>
       <h1 className="text-xl font-bold text-gray-800 mb-6">Settings</h1>
-
       <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm max-w-lg flex flex-col gap-5">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">Workspace Name</label>

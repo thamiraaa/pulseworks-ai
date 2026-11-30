@@ -8,5 +8,3 @@ export const taskSchema = z.object({
   assignee: z.string().min(2, 'Assignee name required'),
   dueDate: z.string().refine((d) => !isNaN(Date.parse(d)), { message: 'Valid due date required' }),
 })
-
-export type TaskFormData = z.infer<typeof taskSchema>

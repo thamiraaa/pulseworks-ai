@@ -1,4 +1,4 @@
-const ENV_STYLES: Record<string, string> = {
+const ENV_STYLES = {
   production: 'bg-red-600 text-white',
   staging: 'bg-yellow-500 text-black',
   development: 'bg-blue-600 text-white',
