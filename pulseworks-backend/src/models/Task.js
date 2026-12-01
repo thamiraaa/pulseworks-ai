@@ -9,6 +9,13 @@ const taskSchema = new mongoose.Schema(
     assignee: { type: String, required: true, trim: true },
     dueDate: { type: Date, required: true },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    attachments: [
+      {
+        url: { type: String, required: true },
+        publicId: { type: String, required: true },
+        originalName: { type: String },
+      },
+    ],
   },
   { timestamps: true }
 )

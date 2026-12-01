@@ -6,6 +6,7 @@ require('dotenv').config()
 
 const taskRoutes = require('./src/routes/tasks')
 const userRoutes = require('./src/routes/users')
+const uploadRoutes = require('./src/routes/upload')
 const errorHandler = require('./src/middleware/errorHandler')
 
 const app = express()
@@ -43,6 +44,7 @@ app.use((req, res, next) => {
 // Routes
 app.use('/api/tasks', taskRoutes)
 app.use('/api/users', userRoutes)
+app.use('/api/upload', uploadRoutes)
 
 // Health check
 app.get('/health', (req, res) => res.json({ status: 'ok', env: process.env.NODE_ENV }))
