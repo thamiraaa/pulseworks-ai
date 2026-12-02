@@ -1,7 +1,11 @@
 const express = require('express')
 const Task = require('../models/Task')
+const { authenticate, authorize } = require('../middleware/auth')
 
 const router = express.Router()
+
+// All task routes require authentication
+router.use(authenticate)
 
 const ALLOWED_FIELDS = ['title', 'description', 'priority', 'status', 'assignee', 'dueDate']
 
@@ -12,7 +16,10 @@ function sanitize(body) {
   }, {})
 }
 
-// GET /api/tasks
+/**
+ * GET /api/tasks
+ * Get all tasks (all authenticated users)
+ */
 router.get('/', async (req, res, next) => {
   try {
     const { status, priority } = req.query
@@ -26,7 +33,10 @@ router.get('/', async (req, res, next) => {
   }
 })
 
-// GET /api/tasks/:id
+/**
+ * GET /api/tasks/:id
+ * Get task by ID (all authenticated users)
+ */
 router.get('/:id', async (req, res, next) => {
   try {
     const task = await Task.findById(req.params.id)
@@ -37,8 +47,11 @@ router.get('/:id', async (req, res, next) => {
   }
 })
 
-// POST /api/tasks
-router.post('/', async (req, res, next) => {
+/**
+ * POST /api/tasks
+ * Create new task (admin and member roles)
+ */
+router.post('/', authorize('admin', 'member'), async (req, res, next) => {
   try {
     const task = await Task.create(sanitize(req.body))
     res.status(201).json({ success: true, data: task })
@@ -51,8 +64,11 @@ router.post('/', async (req, res, next) => {
   }
 })
 
-// PUT /api/tasks/:id
-router.put('/:id', async (req, res, next) => {
+/**
+ * PUT /api/tasks/:id
+ * Update task (admin and member roles)
+ */
+router.put('/:id', authorize('admin', 'member'), async (req, res, next) => {
   try {
     const task = await Task.findByIdAndUpdate(req.params.id, sanitize(req.body), { new: true, runValidators: true })
     if (!task) return res.status(404).json({ success: false, message: 'Task not found' })
@@ -66,8 +82,11 @@ router.put('/:id', async (req, res, next) => {
   }
 })
 
-// DELETE /api/tasks/:id
-router.delete('/:id', async (req, res, next) => {
+/**
+ * DELETE /api/tasks/:id
+ * Delete task (admin only)
+ */
+router.delete('/:id', authorize('admin'), async (req, res, next) => {
   try {
     const task = await Task.findByIdAndDelete(req.params.id)
     if (!task) return res.status(404).json({ success: false, message: 'Task not found' })

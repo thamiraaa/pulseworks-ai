@@ -1,0 +1,57 @@
+const jwt = require('jsonwebtoken')
+
+const JWT_SECRET = process.env.JWT_SECRET
+const JWT_EXPIRES_IN = '7d'
+const COOKIE_MAX_AGE = 7 * 24 * 60 * 60 * 1000 // 7 days in milliseconds
+
+/**
+ * Generate JWT token
+ * @param {Object} payload - User data to encode in token
+ * @returns {string} JWT token
+ */
+function generateToken(payload) {
+  return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN })
+}
+
+/**
+ * Verify JWT token
+ * @param {string} token - JWT token to verify
+ * @returns {Object} Decoded token payload
+ */
+function verifyToken(token) {
+  return jwt.verify(token, JWT_SECRET)
+}
+
+/**
+ * Set HTTP-only cookie with JWT token
+ * @param {Object} res - Express response object
+ * @param {string} token - JWT token to set in cookie
+ */
+function setAuthCookie(res, token) {
+  res.cookie('auth_token', token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production', // HTTPS only in production
+    sameSite: 'strict',
+    maxAge: COOKIE_MAX_AGE,
+  })
+}
+
+/**
+ * Clear authentication cookie
+ * @param {Object} res - Express response object
+ */
+function clearAuthCookie(res) {
+  res.clearCookie('auth_token', {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+  })
+}
+
+module.exports = {
+  generateToken,
+  verifyToken,
+  setAuthCookie,
+  clearAuthCookie,
+  COOKIE_MAX_AGE,
+}

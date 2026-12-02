@@ -2,8 +2,10 @@ const express = require('express')
 const helmet = require('helmet')
 const cors = require('cors')
 const mongoose = require('mongoose')
+const cookieParser = require('cookie-parser')
 require('dotenv').config()
 
+const authRoutes = require('./src/routes/auth')
 const taskRoutes = require('./src/routes/tasks')
 const userRoutes = require('./src/routes/users')
 const uploadRoutes = require('./src/routes/upload')
@@ -14,12 +16,16 @@ const app = express()
 // Security headers
 app.use(helmet())
 
-// CORS — only allow configured client origin
+// CORS — only allow configured client origin with credentials
 app.use(cors({
   origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
   methods: ['GET', 'POST', 'PUT', 'DELETE'],
   allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true, // Allow cookies to be sent
 }))
+
+// Cookie parser - must be before routes
+app.use(cookieParser())
 
 // Body parsing + NoSQL injection sanitization
 app.use(express.json({ limit: '10kb' }))
@@ -42,6 +48,7 @@ app.use((req, res, next) => {
 })
 
 // Routes
+app.use('/api/auth', authRoutes)
 app.use('/api/tasks', taskRoutes)
 app.use('/api/users', userRoutes)
 app.use('/api/upload', uploadRoutes)
