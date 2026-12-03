@@ -16,6 +16,13 @@ const taskSchema = new mongoose.Schema(
         originalName: { type: String },
       },
     ],
+    // AI-generated summary fields
+    aiSummary: {
+      text: { type: String },
+      generatedAt: { type: Date },
+      generatedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+      model: { type: String },
+    },
   },
   { timestamps: true }
 )

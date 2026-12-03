@@ -1,27 +1,32 @@
 # PulseWorks AI
 
-A full-stack SaaS workspace with task tracking, **role-based authentication**, real-time collaboration and RAG document AI.
+A full-stack SaaS workspace with task tracking, **role-based authentication**, **AI task summarization**, real-time collaboration and document management.
 
-## 🎉 Latest Update: Authentication & Authorization System
+## 🎉 Latest Updates
 
-**Complete JWT-based authentication with HttpOnly cookies and Role-Based Access Control (RBAC) has been implemented!**
+### ✨ AI Task Auto-Summarizer (New!)
+- 🤖 Automatic AI-powered task summaries using GPT-3.5/GPT-4
+- ⚡ Rate-limited proxy routes (10 requests per 15 min)
+- 📊 Admin statistics dashboard
+- 🔄 Fallback mode (works without OpenAI API key)
+- 🎯 Smart task suggestions
 
-### ✨ Features
+### 🔐 Authentication & Authorization
 - 🔐 Secure user registration and login
 - 🍪 HttpOnly JWT cookies (XSS-resistant)
 - 👥 Role-Based Access Control (admin, member, viewer)
 - 🔒 Protected routes on backend and frontend
 - 👤 User profile management
-- 🔑 Password change functionality
-- 📱 Responsive authentication UI
 
 ## 📚 Documentation
 
 ### Quick Links
-- **[Quick Start Guide](QUICK_START_AUTH.md)** - Get up and running in minutes
-- **[Implementation Summary](IMPLEMENTATION_SUMMARY.md)** - Complete overview of what was built
-- **[Backend Auth Documentation](pulseworks-backend/AUTH_README.md)** - API reference and security details
-- **[Frontend Integration Guide](pulseworks-ai/AUTH_INTEGRATION.md)** - React implementation details
+- **[AI Quick Start](AI_QUICK_START.md)** - Setup AI summarization in 5 minutes
+- **[AI Feature Documentation](AI_FEATURE_README.md)** - Complete AI feature guide
+- **[Auth Quick Start](QUICK_START_AUTH.md)** - Get authentication running
+- **[Implementation Summary](IMPLEMENTATION_SUMMARY.md)** - Complete overview
+- **[Backend Auth Documentation](pulseworks-backend/AUTH_README.md)** - API reference
+- **[Frontend Integration Guide](pulseworks-ai/AUTH_INTEGRATION.md)** - React implementation
 
 ## Structure
 
@@ -30,12 +35,15 @@ pulseworks-ai/       # React frontend (Vite + JS)
   ├── src/
   │   ├── api/
   │   │   ├── client.js       # API client with credentials
-  │   │   └── auth.js         # Auth API functions
+  │   │   ├── auth.js         # Auth API functions
+  │   │   └── ai.js           # AI API functions ⚡ NEW
   │   ├── contexts/
   │   │   └── AuthContext.jsx # Auth state management
   │   ├── components/
-  │   │   ├── ProtectedRoute.jsx  # Route protection
-  │   │   └── Navbar.jsx      # User menu & logout
+  │   │   ├── ProtectedRoute.jsx   # Route protection
+  │   │   ├── Navbar.jsx           # User menu & logout
+  │   │   ├── AISummaryButton.jsx  # AI summary UI ⚡ NEW
+  │   │   └── AIStatsPanel.jsx     # Admin stats ⚡ NEW
   │   └── pages/
   │       ├── LoginPage.jsx   # Login form
   │       └── RegisterPage.jsx # Registration form
@@ -44,14 +52,17 @@ pulseworks-backend/  # Express backend (Node.js + MongoDB)
   ├── src/
   │   ├── routes/
   │   │   ├── auth.js         # Auth endpoints
-  │   │   ├── users.js        # User management (protected)
-  │   │   └── tasks.js        # Task routes (protected)
+  │   │   ├── users.js        # User management
+  │   │   ├── tasks.js        # Task routes
+  │   │   └── ai.js           # AI endpoints ⚡ NEW
+  │   ├── services/
+  │   │   └── aiService.js    # OpenAI integration ⚡ NEW
   │   ├── middleware/
-  │   │   └── auth.js         # Auth & authorization middleware
-  │   ├── utils/
-  │   │   └── jwt.js          # JWT utilities
+  │   │   ├── auth.js         # Auth & authorization
+  │   │   └── rateLimiter.js  # Rate limiting ⚡ NEW
   │   └── models/
-  │       └── User.js         # User model with roles
+  │       ├── User.js         # User model with roles
+  │       └── Task.js         # Task model + AI summary ⚡ NEW
 ```
 
 ## Getting Started
@@ -241,6 +252,10 @@ NODE_ENV=development
 MONGO_URI=mongodb://localhost:27017/pulseworks
 CLIENT_ORIGIN=http://localhost:5173
 JWT_SECRET=<your-strong-secret-here-min-32-chars>
+
+# AI Features (Optional - works without it)
+OPENAI_API_KEY=sk-your-key-here
+OPENAI_MODEL=gpt-3.5-turbo
 ```
 
 ### Frontend (`.env`)
@@ -261,10 +276,19 @@ MIT
 
 ## 🎯 Next Steps
 
+### Authentication
 - [ ] Add email verification
 - [ ] Implement password reset
 - [ ] Add two-factor authentication
 - [ ] OAuth integration (Google, GitHub)
+
+### AI Features
+- [ ] Get OpenAI API key for real AI summaries
+- [ ] Customize AI prompts for your workflow
+- [ ] Add task categorization
+- [ ] Implement smart task recommendations
+
+### General
 - [ ] Rate limiting on login attempts
 - [ ] Audit logging
 - [ ] Session management UI

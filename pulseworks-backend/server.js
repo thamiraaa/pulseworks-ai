@@ -9,6 +9,8 @@ const authRoutes = require('./src/routes/auth')
 const taskRoutes = require('./src/routes/tasks')
 const userRoutes = require('./src/routes/users')
 const uploadRoutes = require('./src/routes/upload')
+const aiRoutes = require('./src/routes/ai')
+const chatRoutes = require('./src/routes/chat')
 const errorHandler = require('./src/middleware/errorHandler')
 
 const app = express()
@@ -52,6 +54,8 @@ app.use('/api/auth', authRoutes)
 app.use('/api/tasks', taskRoutes)
 app.use('/api/users', userRoutes)
 app.use('/api/upload', uploadRoutes)
+app.use('/api/ai', aiRoutes)
+app.use('/api/chat', chatRoutes)
 
 // Health check
 app.get('/health', (req, res) => res.json({ status: 'ok', env: process.env.NODE_ENV }))
