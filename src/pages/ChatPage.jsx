@@ -34,16 +34,20 @@ export default function ChatPage() {
     try {
       setLoading(true)
       const response = await chatApi.getSessions()
+      console.log('Loaded sessions:', response.data)
       setSessions(response.data)
 
       // Auto-select first session or create new one
       if (response.data.length > 0) {
         setCurrentSession(response.data[0])
+        console.log('Selected existing session:', response.data[0])
       } else {
+        console.log('No sessions found, creating new chat...')
         await createNewChat()
       }
     } catch (error) {
       console.error('Failed to load sessions:', error)
+      alert('Failed to load chat sessions. Error: ' + error.message)
     } finally {
       setLoading(false)
     }
@@ -60,18 +64,39 @@ export default function ChatPage() {
 
   async function createNewChat() {
     try {
+      setLoading(true)
+      console.log('Creating new chat session...')
       const response = await chatApi.createSession()
+      console.log('New session created:', response)
       const newSession = response.data
       setSessions([newSession, ...sessions])
       setCurrentSession(newSession)
       setMessages(newSession.messages || [])
+      console.log('Current session set:', newSession)
+      setLoading(false)
     } catch (error) {
       console.error('Failed to create session:', error)
+      alert('Failed to create chat session. Error: ' + error.message + '\n\nPlease check if you are logged in.')
+      setLoading(false)
     }
   }
 
   async function sendMessage() {
-    if (!input.trim() || !currentSession || sending) return
+    console.log('Send message clicked. Input:', input, 'Current session:', currentSession)
+    
+    if (!input.trim() || sending) {
+      console.log('Message empty or already sending')
+      return
+    }
+
+    // If no session exists, create one first
+    if (!currentSession) {
+      console.log('No session, creating new one...')
+      await createNewChat()
+      // Wait a bit for session to be created
+      setTimeout(() => sendMessage(), 500)
+      return
+    }
 
     const userMessage = input.trim()
     setInput('')
@@ -233,7 +258,8 @@ export default function ChatPage() {
               <button
                 onClick={sendMessage}
                 disabled={!input.trim() || sending}
-                className="px-6 py-3 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                className="px-6 py-3 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-gray-400 flex items-center gap-2"
+                title={!currentSession ? 'Click "New Chat" to start' : sending ? 'Sending...' : 'Send message'}
               >
                 {sending ? (
                   <>
