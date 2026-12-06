@@ -1,3 +1,6 @@
+import { useState } from 'react'
+import AISummaryButton from './AISummaryButton'
+
 const PRIORITY_STYLES = {
   low: 'bg-green-100 text-green-700',
   medium: 'bg-yellow-100 text-yellow-700',
@@ -10,7 +13,17 @@ const STATUS_STYLES = {
   done: 'bg-emerald-100 text-emerald-700',
 }
 
-export default function TaskCard({ task }) {
+export default function TaskCard({ task: initialTask, onTaskUpdate }) {
+  const [task, setTask] = useState(initialTask)
+
+  function handleSummaryGenerated(summary) {
+    const updatedTask = { ...task, aiSummary: summary }
+    setTask(updatedTask)
+    if (onTaskUpdate) {
+      onTaskUpdate(updatedTask)
+    }
+  }
+
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-4 flex flex-col gap-2 shadow-sm hover:shadow-md transition-shadow">
       <div className="flex items-start justify-between gap-2">
@@ -26,9 +39,12 @@ export default function TaskCard({ task }) {
         </span>
         <div className="flex items-center gap-2 text-xs text-gray-400">
           <span>👤 {task.assignee}</span>
-          <span>📅 {task.dueDate}</span>
+          <span>📅 {new Date(task.dueDate).toLocaleDateString()}</span>
         </div>
       </div>
+      
+      {/* AI Summary Section */}
+      <AISummaryButton task={task} onSummaryGenerated={handleSummaryGenerated} />
     </div>
   )
 }
