@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom'
 
 const links = [
-  { to: '/', label: 'Tasks', icon: '✅' },
+  { to: '/tasks', label: 'Tasks', icon: '✅' },
   { to: '/chat', label: 'AI Chat', icon: '💬' },
   { to: '/analytics', label: 'Analytics', icon: '📊' },
   { to: '/settings', label: 'Settings', icon: '⚙️' },

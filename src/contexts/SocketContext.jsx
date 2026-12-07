@@ -1,46 +1,43 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { io } from 'socket.io-client'
 import { useAuth } from './AuthContext'
 
 const SocketContext = createContext(null)
 
 export function SocketProvider({ children }) {
+  const socketRef = useRef(null)
   const [socket, setSocket] = useState(null)
   const [connected, setConnected] = useState(false)
   const [activities, setActivities] = useState([])
   const [notifications, setNotifications] = useState([])
   const [onlineUsers, setOnlineUsers] = useState([])
-  const { user, isAuthenticated } = useAuth()
+  const [chatMessages, setChatMessages] = useState([])
+  const [typingUsers, setTypingUsers] = useState({})
+  const { user, token, isAuthenticated } = useAuth()
 
   useEffect(() => {
     if (!isAuthenticated || !user) {
-      if (socket) {
-        socket.disconnect()
-        setSocket(null)
-        setConnected(false)
+      if (socketRef.current) {
+        socketRef.current.disconnect()
+        socketRef.current = null
       }
       return
     }
 
-    // Get token from cookie or localStorage
-    const token = localStorage.getItem('auth_token') || document.cookie
-      .split('; ')
-      .find(row => row.startsWith('auth_token='))
-      ?.split('=')[1]
-
-    // Initialize socket connection
     const newSocket = io(import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000', {
-      auth: { token },
+      auth: token ? { token } : undefined,
       withCredentials: true,
     })
 
+    socketRef.current = newSocket
+
     newSocket.on('connect', () => {
-      console.log('Socket connected')
+      setSocket(newSocket)
       setConnected(true)
+      newSocket.emit('get_online_users')
     })
 
     newSocket.on('disconnect', () => {
-      console.log('Socket disconnected')
       setConnected(false)
     })
 
@@ -49,17 +46,14 @@ export function SocketProvider({ children }) {
       setConnected(false)
     })
 
-    // Listen for activities
     newSocket.on('activity', (activity) => {
       setActivities((prev) => [activity, ...prev].slice(0, 50))
     })
 
-    // Listen for notifications
     newSocket.on('notification', (notification) => {
       setNotifications((prev) => [notification, ...prev])
-      
-      // Show browser notification if permission granted
-      if (Notification.permission === 'granted') {
+
+      if ('Notification' in window && Notification.permission === 'granted') {
         new Notification(notification.title, {
           body: notification.message,
           icon: '/favicon.svg',
@@ -67,30 +61,63 @@ export function SocketProvider({ children }) {
       }
     })
 
-    // Listen for user online status
+    newSocket.on('online_users_list', (users) => {
+      setOnlineUsers(Array.isArray(users) ? users : [])
+    })
+
     newSocket.on('user_online', (data) => {
-      setOnlineUsers(data.onlineUsers)
+      if (Array.isArray(data?.users)) {
+        setOnlineUsers(data.users)
+      }
     })
 
-    // Listen for task updates
-    newSocket.on('task_update', (data) => {
-      console.log('Task update:', data)
-      // This can be used to update task lists in real-time
+    newSocket.on('chat_message', (msg) => {
+      setChatMessages((prev) => [...prev, msg].slice(-100))
     })
 
-    setSocket(newSocket)
+    newSocket.on('user_typing', (data) => {
+      if (!data?.userId) return
+      setTypingUsers((prev) => ({ ...prev, [data.userId]: data.userName }))
+    })
+
+    newSocket.on('user_stop_typing', (data) => {
+      if (!data?.userId) return
+      setTypingUsers((prev) => {
+        const next = { ...prev }
+        delete next[data.userId]
+        return next
+      })
+    })
 
     return () => {
       newSocket.disconnect()
+      if (socketRef.current === newSocket) {
+        socketRef.current = null
+      }
+      setSocket(null)
+      setConnected(false)
+      setOnlineUsers([])
     }
-  }, [isAuthenticated, user])
+  }, [isAuthenticated, user, token])
 
-  // Request notification permission on mount
   useEffect(() => {
     if ('Notification' in window && Notification.permission === 'default') {
       Notification.requestPermission()
     }
   }, [])
+
+  function sendChatMessage(text, recipientId = 'all') {
+    if (!socketRef.current || !text.trim()) return
+    socketRef.current.emit('chat_message', { text: text.trim(), recipientId })
+  }
+
+  function emitTyping(recipientId = 'all') {
+    socketRef.current?.emit('typing', { recipientId, location: 'chat' })
+  }
+
+  function emitStopTyping(recipientId = 'all') {
+    socketRef.current?.emit('stop_typing', { recipientId })
+  }
 
   const value = {
     socket,
@@ -98,6 +125,11 @@ export function SocketProvider({ children }) {
     activities,
     notifications,
     onlineUsers,
+    chatMessages,
+    typingUsers,
+    sendChatMessage,
+    emitTyping,
+    emitStopTyping,
     setNotifications,
     setActivities,
   }

@@ -27,7 +27,7 @@ export default function TaskAttachment({ taskId, onUploaded }) {
     try {
       const res = await fetch(
         `${import.meta.env.VITE_API_BASE_URL}/api/upload/${taskId}`,
-        { method: 'POST', body: formData }
+        { method: 'POST', body: formData, credentials: 'include' }
       )
       const data = await res.json()
       if (!res.ok) throw new Error(data.message)

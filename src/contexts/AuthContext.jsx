@@ -5,6 +5,7 @@ const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
+  const [token, setToken] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
@@ -17,7 +18,7 @@ export function AuthProvider({ children }) {
     try {
       const response = await authApi.getCurrentUser()
       setUser(response.data)
-    } catch (err) {
+    } catch {
       // User is not logged in or token expired
       setUser(null)
     } finally {
@@ -30,6 +31,7 @@ export function AuthProvider({ children }) {
     try {
       const response = await authApi.register(userData)
       setUser(response.data.user)
+      setToken(response.data.token || null)
       return response
     } catch (err) {
       setError(err.message)
@@ -42,6 +44,7 @@ export function AuthProvider({ children }) {
     try {
       const response = await authApi.login(email, password)
       setUser(response.data.user)
+      setToken(response.data.token || null)
       return response
     } catch (err) {
       setError(err.message)
@@ -54,6 +57,7 @@ export function AuthProvider({ children }) {
     try {
       await authApi.logout()
       setUser(null)
+      setToken(null)
     } catch (err) {
       setError(err.message)
       throw err
@@ -89,6 +93,7 @@ export function AuthProvider({ children }) {
 
   const value = {
     user,
+    token,
     loading,
     error,
     isAuthenticated,

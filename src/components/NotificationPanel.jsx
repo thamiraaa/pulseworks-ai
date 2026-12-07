@@ -3,9 +3,8 @@ import { useSocket } from '../contexts/SocketContext'
 import { api } from '../api/client'
 
 export default function NotificationPanel() {
-  const { notifications: liveNotifications, connected, socket } = useSocket()
+  const { notifications: liveNotifications, setNotifications, connected, socket } = useSocket()
   const [historicalNotifications, setHistoricalNotifications] = useState([])
-  const [unreadCount, setUnreadCount] = useState(0)
   const [showPanel, setShowPanel] = useState(false)
   const [loading, setLoading] = useState(true)
   const panelRef = useRef(null)
@@ -26,18 +25,10 @@ export default function NotificationPanel() {
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  useEffect(() => {
-    // Update unread count
-    const allNotifications = [...liveNotifications, ...historicalNotifications]
-    const unread = allNotifications.filter((n) => !n.isRead).length
-    setUnreadCount(unread)
-  }, [liveNotifications, historicalNotifications])
-
   async function loadNotifications() {
     try {
       const response = await api.get('/api/notifications?limit=20')
       setHistoricalNotifications(response.data.notifications)
-      setUnreadCount(response.data.unreadCount)
     } catch (error) {
       console.error('Failed to load notifications:', error)
     } finally {
@@ -66,8 +57,8 @@ export default function NotificationPanel() {
       setHistoricalNotifications((prev) =>
         prev.map((n) => ({ ...n, isRead: true }))
       )
-      setUnreadCount(0)
-      
+      setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })))
+
       if (socket) {
         socket.emit('mark_all_notifications_read')
       }
@@ -94,6 +85,8 @@ export default function NotificationPanel() {
       (hist) => !liveNotifications.find((live) => live._id === hist._id)
     ),
   ].slice(0, 20)
+
+  const unreadCount = allNotifications.filter((n) => !n.isRead).length
 
   function formatTime(timestamp) {
     const date = new Date(timestamp)
