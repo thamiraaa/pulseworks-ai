@@ -58,13 +58,13 @@ export default function ChatPage() {
   useEffect(() => {
     if (activeTab === 'ai' && !hasLoadedAiRef.current) {
       hasLoadedAiRef.current = true
-      loadSessions()
+      void loadSessions()
     }
   }, [activeTab])
 
   useEffect(() => {
     if (currentSession) {
-      loadMessages(currentSession._id)
+      void loadMessages(currentSession._id)
     }
   }, [currentSession])
 
@@ -469,7 +469,7 @@ export default function ChatPage() {
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && !e.shiftKey) {
                     e.preventDefault()
-                    sendAiMessage()
+                    void sendAiMessage()
                   }
                 }}
                 placeholder="Ask PulseWorks AI anything..."

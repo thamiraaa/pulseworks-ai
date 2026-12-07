@@ -31,7 +31,7 @@ export default function ActivityFeed({ maxItems = 20 }) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    loadActivities()
+    void loadActivities()
   }, [])
 
   async function loadActivities() {

@@ -10,7 +10,7 @@ export default function NotificationPanel() {
   const panelRef = useRef(null)
 
   useEffect(() => {
-    loadNotifications()
+    void loadNotifications()
   }, [])
 
   useEffect(() => {
@@ -162,7 +162,7 @@ export default function NotificationPanel() {
                     className={`px-4 py-3 hover:bg-gray-50 transition-colors cursor-pointer ${
                       !notification.isRead ? 'bg-indigo-50/50' : ''
                     }`}
-                    onClick={() => !notification.isRead && markAsRead(notification._id)}
+                    onClick={() => !notification.isRead && void markAsRead(notification._id)}
                   >
                     <div className="flex items-start gap-3">
                       {!notification.isRead && (

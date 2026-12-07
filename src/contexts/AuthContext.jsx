@@ -11,7 +11,7 @@ export function AuthProvider({ children }) {
 
   // Check if user is already logged in on mount
   useEffect(() => {
-    checkAuth()
+    void checkAuth()
   }, [])
 
   async function checkAuth() {

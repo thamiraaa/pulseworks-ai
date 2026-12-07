@@ -1,3 +1,4 @@
+const crypto = require('crypto')
 const { Server } = require('socket.io')
 const jwt = require('jsonwebtoken')
 const User = require('../models/User')
@@ -82,7 +83,7 @@ function initializeSocket(server) {
     })
 
     // Notify others about user joining
-    broadcastActivity({
+    void broadcastActivity({
       type: 'user_login',
       user: socket.userId,
       userName: socket.user.name,
@@ -104,7 +105,7 @@ function initializeSocket(server) {
 
       const recipientId = payload.recipientId ? String(payload.recipientId) : null
       const chatPayload = {
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        id: crypto.randomUUID(),
         senderId: socket.userId,
         senderName: socket.user.name,
         senderRole: socket.user.role,
@@ -132,7 +133,7 @@ function initializeSocket(server) {
         io.emit('chat_message', chatPayload)
       }
 
-      broadcastActivity({
+      void broadcastActivity({
         type: 'chat_message',
         user: socket.userId,
         userName: socket.user.name,
@@ -205,7 +206,7 @@ function initializeSocket(server) {
       connectedUsers.delete(socket.userId)
       io.emit('online_users_list', Array.from(connectedUsers.values()))
 
-      broadcastActivity({
+      void broadcastActivity({
         type: 'user_logout',
         user: socket.userId,
         userName: socket.user.name,
@@ -285,7 +286,7 @@ function broadcastTaskUpdate(action, task, user) {
     status_changed: 'task_status_changed',
   }[action]
 
-  broadcastActivity({
+  void broadcastActivity({
     type: activityType,
     user: user._id,
     userName: user.name,

@@ -16,7 +16,7 @@ export default function TasksPage() {
   const { socket } = useSocket()
 
   useEffect(() => {
-    loadTasks()
+    void loadTasks()
   }, [])
 
   useEffect(() => {

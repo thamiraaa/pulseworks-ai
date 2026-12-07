@@ -10,7 +10,7 @@ export default function AIStatsPanel() {
 
   useEffect(() => {
     if (isAdmin) {
-      loadStats()
+      void loadStats()
     }
   }, [isAdmin])
 

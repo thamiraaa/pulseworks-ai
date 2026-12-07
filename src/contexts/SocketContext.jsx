@@ -102,7 +102,7 @@ export function SocketProvider({ children }) {
 
   useEffect(() => {
     if ('Notification' in window && Notification.permission === 'default') {
-      Notification.requestPermission()
+      void Notification.requestPermission()
     }
   }, [])
 
