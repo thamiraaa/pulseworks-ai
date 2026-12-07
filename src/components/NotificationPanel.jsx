@@ -162,7 +162,11 @@ export default function NotificationPanel() {
                     className={`px-4 py-3 hover:bg-gray-50 transition-colors cursor-pointer ${
                       !notification.isRead ? 'bg-indigo-50/50' : ''
                     }`}
-                    onClick={() => !notification.isRead && void markAsRead(notification._id)}
+                    onClick={() => {
+                      if (!notification.isRead) {
+                        void markAsRead(notification._id)
+                      }
+                    }}
                   >
                     <div className="flex items-start gap-3">
                       {!notification.isRead && (
@@ -176,7 +180,7 @@ export default function NotificationPanel() {
                       <button
                         onClick={(e) => {
                           e.stopPropagation()
-                          deleteNotification(notification._id)
+                          void deleteNotification(notification._id)
                         }}
                         className="text-gray-400 hover:text-red-500 transition-colors"
                       >
