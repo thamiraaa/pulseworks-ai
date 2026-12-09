@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: pulseworks-api
+    runtime: node
+    plan: free
+    rootDir: pulseworks-backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true

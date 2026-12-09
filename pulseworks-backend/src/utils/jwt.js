@@ -3,6 +3,10 @@ const jwt = require('jsonwebtoken')
 const JWT_EXPIRES_IN = '7d'
 const COOKIE_MAX_AGE = 7 * 24 * 60 * 60 * 1000 // 7 days in milliseconds
 
+if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
+  throw new Error('JWT_SECRET must be set in production')
+}
+
 function getJwtSecret() {
   return process.env.JWT_SECRET || 'pulseworks-dev-fallback-secret-change-in-production'
 }
@@ -31,10 +35,11 @@ function verifyToken(token) {
  * @param {string} token - JWT token to set in cookie
  */
 function setAuthCookie(res, token) {
+  const secure = process.env.NODE_ENV === 'production'
   res.cookie('auth_token', token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production', // HTTPS only in production
-    sameSite: 'strict',
+    secure,
+    sameSite: secure ? 'none' : 'strict',
     maxAge: COOKIE_MAX_AGE,
   })
 }
@@ -44,10 +49,11 @@ function setAuthCookie(res, token) {
  * @param {Object} res - Express response object
  */
 function clearAuthCookie(res) {
+  const secure = process.env.NODE_ENV === 'production'
   res.clearCookie('auth_token', {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict',
+    secure,
+    sameSite: secure ? 'none' : 'strict',
   })
 }
 

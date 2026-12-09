@@ -2,6 +2,7 @@ const express = require('express')
 const helmet = require('helmet')
 const cors = require('cors')
 const cookieParser = require('cookie-parser')
+const { createOriginValidator } = require('./config/cors')
 
 const authRoutes = require('./routes/auth')
 const taskRoutes = require('./routes/tasks')
@@ -15,14 +16,25 @@ const errorHandler = require('./middleware/errorHandler')
 
 const app = express()
 
+if (process.env.NODE_ENV === 'production') {
+  app.set('trust proxy', 1)
+}
+
 // Security headers
-app.use(helmet())
+app.use(
+  helmet({
+    strictTransportSecurity: {
+      maxAge: 31536000,
+      includeSubDomains: true,
+    },
+  })
+)
 
 // CORS — only allow configured client origin with credentials
 app.use(
   cors({
-    origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
-    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    origin: createOriginValidator(),
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: true,
   })

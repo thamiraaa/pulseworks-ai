@@ -1,9 +1,10 @@
 const crypto = require('crypto')
 const { Server } = require('socket.io')
-const jwt = require('jsonwebtoken')
+const { verifyToken } = require('../utils/jwt')
 const User = require('../models/User')
 const Activity = require('../models/Activity')
 const Notification = require('../models/Notification')
+const { createOriginValidator } = require('../config/cors')
 
 let io = null
 const connectedUsers = new Map() // userId -> { userId, name, email, role, socketId }
@@ -23,7 +24,7 @@ function extractTokenFromCookie(cookieHeader) {
 function initializeSocket(server) {
   io = new Server(server, {
     cors: {
-      origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+      origin: createOriginValidator(),
       methods: ['GET', 'POST'],
       credentials: true,
     },
@@ -40,10 +41,7 @@ function initializeSocket(server) {
         return next(new Error('Authentication required'))
       }
 
-      const decoded = jwt.verify(
-        token,
-        process.env.JWT_SECRET || 'pulseworks-dev-fallback-secret-change-in-production'
-      )
+      const decoded = verifyToken(token)
       const user = await User.findById(decoded.userId).select('-passwordHash')
 
       if (!user) {

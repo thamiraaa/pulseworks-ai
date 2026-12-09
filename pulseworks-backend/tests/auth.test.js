@@ -45,6 +45,21 @@ describe('Authentication & RBAC API', () => {
         .send({ ...validUser, password: 'short' })
       expect(shortPass.status).toBe(400)
     })
+
+    it('sets a Secure, cross-site cookie in production', async () => {
+      const previousNodeEnv = process.env.NODE_ENV
+      process.env.NODE_ENV = 'production'
+
+      try {
+        const res = await request(app).post('/api/auth/register').send(validUser)
+        const cookie = res.headers['set-cookie'][0]
+
+        expect(cookie).toContain('Secure')
+        expect(cookie).toContain('SameSite=None')
+      } finally {
+        process.env.NODE_ENV = previousNodeEnv
+      }
+    })
   })
 
   describe('POST /api/auth/login & /api/auth/me & /api/auth/logout', () => {
