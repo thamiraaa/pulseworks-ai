@@ -12,6 +12,7 @@ const aiRoutes = require('./routes/ai')
 const chatRoutes = require('./routes/chat')
 const notificationRoutes = require('./routes/notifications')
 const activityRoutes = require('./routes/activity')
+const documentRoutes = require('./routes/documents')
 const errorHandler = require('./middleware/errorHandler')
 
 const app = express()
@@ -77,6 +78,7 @@ app.use('/api/ai', aiRoutes)
 app.use('/api/chat', chatRoutes)
 app.use('/api/notifications', notificationRoutes)
 app.use('/api/activity', activityRoutes)
+app.use('/api/documents', documentRoutes)
 
 // Health check
 app.get('/health', (req, res) => res.json({ status: 'ok', env: process.env.NODE_ENV }))
